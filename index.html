@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Saja</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    font-family: 'Arial', sans-serif;
+    background: #ffc0cb;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  .heart, .butterfly {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    background-size: cover;
+    animation: float 10s linear infinite;
+  }
+
+  @keyframes float {
+    0% {transform: translateY(100vh) rotate(0deg);}
+    100% {transform: translateY(-10vh) rotate(360deg);}
+  }
+
+  .box {
+    background: #ffb6c1;
+    border-radius: 20px;
+    padding: 30px;
+    max-width: 800px;
+    margin: 50px auto;
+    text-align: center;
+    box-shadow: 0 0 20px rgba(0,0,0,0.2);
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.6s ease;
+  }
+
+  .box.active {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .btn {
+    background: #ff69b4;
+    color: white;
+    font-size: 24px;
+    padding: 15px 30px;
+    border: none;
+    border-radius: 15px;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: 0.3s;
+  }
+
+  .btn:hover {
+    background: #ff1493;
+  }
+
+  input[type="password"] {
+    padding: 15px;
+    font-size: 20px;
+    border-radius: 10px;
+    border: 2px solid #ff69b4;
+    width: 250px;
+    text-align: center;
+  }
+
+  .error {
+    color: red;
+    margin-top: 10px;
+    display: none;
+  }
+
+  h1 {
+    font-size: 40px;
+    margin-bottom: 20px;
+  }
+
+  /* Birthday title and date styles */
+  .bday-title {
+    font-family: 'Great Vibes', cursive;
+    font-size: 64px;
+    color: #ffffff;
+    text-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    margin-bottom: 6px;
+  }
+
+  .bday-date {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    color: #800000;
+    font-weight: 700;
+    display: inline-block;
+    background: rgba(255,255,255,0.12);
+    padding: 8px 18px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+  }
+
+  p {
+    font-size: 20px;
+    line-height: 1.5;
+  }
+
+  video {
+    width: 100%;
+    max-width: 700px;
+    border-radius: 15px;
+    margin: 20px 0;
+  }
+
+  .images-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+  }
+
+  .images-container .image-box {
+    width: 100%;
+    max-width: 900px;
+    background: #ffc0cb;
+    padding: 18px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .images-container .image-box.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .images-container img {
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    display: block;
+  }
+
+  .images-container p {
+    margin-top: 5px;
+    font-weight: bold;
+    color: #800000;
+  }
+
+  /* Floating background emojis (hearts & butterflies) */
+  .floating {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 0;
+  }
+
+  .floating span {
+    position: absolute;
+    bottom: -10vh;
+    left: 0;
+    transform-origin: center;
+    will-change: transform, opacity;
+    opacity: 0;
+    font-size: 28px;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.12));
+    animation-name: floatUp;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+    8% { opacity: 1; }
+    100% { transform: translateY(-130vh) rotate(360deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="floating" id="floating"></div>
+
+<div id="loginPage" class="box active">
+  <h1>اكتبي كلمة السر: سجسوج</h1>
+  <input type="password" id="passwordInput" placeholder="كلمة السر">
+  <div class="error" id="errorMsg">كلمة السر خاطئة</div>
+  <button class="btn" id="unlockBtn">Unlock</button>
+</div>
+
+<div id="welcomePage" class="box" style="display:none;">
+  <h1>✨ سجسوج ✨</h1>
+  <p>كل عام وانتِ بخير، أتمنى لك سنة أهدى من السابقة، أقل ضغط، أقل تعب، وأكثر أشياء تفرحك بصدق. أتمنى أن تبتسمي أكثر وتجاوزي ما لا يستحق وتحسي انك بخير مش عشان يوم ميلادك بس لانك تستاهلي تكوني بخير ديما.</p>
+  <button class="btn" id="startBtn">ابدأ الرحلة 💖</button>
+</div>
+
+<div id="mainPage" class="box" style="display:none;">
+  <h1 class="bday-title">Happy Birthday</h1>
+  <p class="bday-date">15/3/2005</p>
+  
+  <video id="mainVideo" muted playsinline>
+    <source src="videos/video1.mp4" type="video/mp4">
+    متصفحك لا يدعم عرض الفيديو.
+  </video>
+
+  <div class="images-container">
+    <div class="image-box"><img src="images/image1.jpg" loading="lazy" alt="صورة 1"><p>أجمل طفلة رئتها عيني</p></div>
+    <div class="image-box"><img src="images/image2.jpg" loading="lazy" alt="صورة 2"><p>أحبك</p></div>
+    <div class="image-box"><img src="images/image3.jpg" loading="lazy" alt="صورة 3"><p>أنتِ نور حياتي</p></div>
+    <div class="image-box"><img src="images/image4.jpg" loading="lazy" alt="صورة 4"><p>أجمل ابتسامة</p></div>
+    <div class="image-box"><img src="images/image5.jpg" loading="lazy" alt="صورة 5"><p>قلبي ملكك</p></div>
+    <div class="image-box"><img src="images/image6.jpg" loading="lazy" alt="صورة 6"><p>سعادتي معك</p></div>
+    <div class="image-box"><img src="images/image7.jpg" loading="lazy" alt="صورة 7"><p>حياتي بدونك لا شيء</p></div>
+    <div class="image-box"><img src="images/image8.jpg" loading="lazy" alt="صورة 8"><p>أنتِ كل شيء</p></div>
+  </div>
+
+  <button class="btn" id="nextBtn">الصفحة التالية</button>
+</div>
+
+<div id="lovePage" class="box" style="display:none;">
+  <h1>❤️ إلى من سكن قلبي دون استئذان ❤️</h1>
+  <p>
+ إلى من أصبحت رؤيته أمنية، وصوته راحة، ووجوده حياة ....
+
+أكتب إليك وكأن الحروف ترتجف بين أناملي ، فهي تعلم أنها لا تملك القدرة على أن تحتوي كل ما في قلبي من مشاعر تجاهك. منذ عرفتك، تغير كل شيء. أصبحت التفاصيل الصغيرة ذات معنى. وأصبح الوقت الذي أقضيه معك يمرّ سريعًا ، وكأن الساعات تخجل أن تطيل علي لحظة لا تكون فيها.
+
+أحبك، لا حبا عابرا ، ولا شعورًا مؤقتًا... بل حبا يليق بك، بطيبتك. بحضورك، بعينيك اللتين تسرقان مني كل حزن، وتزرعان الأمان في داخلي. معك فقط أشعر أنني كامل ، أنني قوي وضعيف في آن واحد. قوي لأنك في حياتي، وضعيف لأنك نقطة ضعفي الوحيدة.
+
+أنت لست شخصآ مرّ في طريقي.... بل القدر الذي اختاره قلبي والعالم الذي أحب أن أعيش فيه. أراك في كل شيء جميل. وأسمعك في صمت الليل، وأحسّك في دقات قلبي.
+
+فابق كما أنت، كما أحببتك أول مرة، وكما سأحبك دوما ... لا يغيرك الزمان، ولا تغيبك الظروف، فأنت في القلب، وفي الدعاء، وفي كل نبضة تحمل اسمي واسمك معا  </p>
+  
+كل عام وانتي حبيبتي 
+  <button class="btn" id="backBtn" style="display:block; margin:40px auto 0; font-size:28px; padding:20px 40px;">
+    الرجوع للذكريات 💖
+  </button>
+</div>
+
+<audio id="bgMusic" src="music/love.mp3" loop></audio>
+
+<script>
+  const unlockBtn = document.getElementById('unlockBtn');
+  const passwordInput = document.getElementById('passwordInput');
+  const errorMsg = document.getElementById('errorMsg');
+
+  const loginPage = document.getElementById('loginPage');
+  const welcomePage = document.getElementById('welcomePage');
+  const startBtn = document.getElementById('startBtn');
+  const mainPage = document.getElementById('mainPage');
+  const mainVideo = document.getElementById('mainVideo');
+  const nextBtn = document.getElementById('nextBtn');
+  const lovePage = document.getElementById('lovePage');
+  const backBtn = document.getElementById('backBtn');
+  const bgMusic = document.getElementById('bgMusic');
+
+  function showPage(hide, show){
+    hide.style.display = 'none';
+    show.style.display = 'block';
+    setTimeout(()=> show.classList.add('active'),10);
+    // If showing the main page, try to autoplay the main video; otherwise pause it
+    if (mainVideo) {
+      if (show === mainPage) {
+        mainVideo.currentTime = 0;
+        mainVideo.muted = true;
+        const playPromise = mainVideo.play();
+        if (playPromise !== undefined) playPromise.catch(()=>{});
+      } else {
+        try { mainVideo.pause(); } catch(e){}
+      }
+    }
+  }
+
+  unlockBtn.addEventListener('click', () => {
+    if(passwordInput.value === 'saja2005'){
+      showPage(loginPage, welcomePage);
+      try {
+        bgMusic.currentTime = 0;
+        bgMusic.volume = 0.5;
+        bgMusic.play();
+      } catch(e) {
+        // play may return a promise or be blocked; ignore errors
+        console.warn('bgMusic play failed:', e);
+      }
+    } else {
+      errorMsg.style.display = 'block';
+    }
+  });
+
+  startBtn.addEventListener('click', () => {
+    showPage(welcomePage, mainPage);
+  });
+
+  nextBtn.addEventListener('click', () => {
+    showPage(mainPage, lovePage);
+  });
+
+  backBtn.addEventListener('click', () => {
+    showPage(lovePage, mainPage);
+  });
+
+  // Scroll reveal for images: add 'visible' when image-box enters viewport
+  const imageBoxes = document.querySelectorAll('.images-container .image-box');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.45 });
+
+    imageBoxes.forEach(box => io.observe(box));
+  } else {
+    // Fallback: make all visible
+    imageBoxes.forEach(box => box.classList.add('visible'));
+  }
+
+  // Create floating hearts and butterflies in the background
+  (function createFloating() {
+    const container = document.getElementById('floating');
+    if (!container) return;
+    const items = 14;
+    const symbols = ['💖','🦋'];
+    for (let i=0;i<items;i++){
+      const el = document.createElement('span');
+      el.textContent = symbols[Math.random() < 0.6 ? 0 : 1];
+      const left = Math.random()*100;
+      const size = 18 + Math.random()*36; // 18px - 54px
+      const dur = 8 + Math.random()*10; // 8s - 18s
+      const delay = -Math.random()*dur; // negative to stagger
+      const rot = (Math.random()*60 - 30) + 'deg';
+      el.style.setProperty('--left', left + '%');
+      el.style.left = left + '%';
+      el.style.fontSize = size + 'px';
+      el.style.animationDuration = dur + 's';
+      el.style.animationDelay = delay + 's';
+      el.style.transform = 'translateY(0) rotate(' + rot + ')';
+      el.style.opacity = '0';
+      container.appendChild(el);
+    }
+  })();
+</script>
+
+</body>
+</html>
